@@ -75,6 +75,7 @@ fn session_terminal(
             || (service.to_owned(), String::new()),
             |tty| (combine_service_and_tty(service, tty), tty.to_owned()),
         ),
+        "web" => (service.to_owned(), String::new()),
         _ => (String::new(), String::new()),
     }
 }
@@ -713,6 +714,21 @@ mod tests {
         ] {
             assert_eq!(
                 session_terminal(session_type, service, recorded, recovered),
+                (label.to_owned(), device.to_owned())
+            );
+        }
+    }
+
+    #[test]
+    fn test_web_session_terminal_labels() {
+        for (service, recorded, label, device) in [
+            ("web-login", "", "web-login", ""),
+            ("?web-login", "", "?web-login", ""),
+            ("*web-login", "", "*web-login", ""),
+            ("web-login", "pts/3", "pts/3", "pts/3"),
+        ] {
+            assert_eq!(
+                session_terminal("web", service, recorded, None),
                 (label.to_owned(), device.to_owned())
             );
         }
